@@ -39,6 +39,7 @@ source_file = [
     'RadialGradient.cpp',
     'Retaining.cpp',
     'SaverGif.cpp',
+    'SaverPng.cpp',
     'Scene.cpp',
     'SceneBlending.cpp',
     'SceneEffects.cpp',

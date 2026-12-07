@@ -23,8 +23,6 @@
 #include <memory>
 #include "Example.h"
 
-using namespace std;
-
 /************************************************************************/
 /* Entry Point                                                          */
 /************************************************************************/
@@ -41,7 +39,7 @@ int main(int argc, char **argv)
 
     auto saver = std::unique_ptr<tvg::Saver>(tvg::Saver::gen());
     if (!tvgexam::verify(saver->save(animation, "./test.gif"))) return 1;
-    saver->sync();
+    if (!tvgexam::verify(saver->sync())) return 1;
 
     std::cout << "Successfully exported to test.gif." << std::endl;
 
