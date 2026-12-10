@@ -32,9 +32,10 @@ struct UserExample : tvgexam::Example
 
     tvg::TextMetrics textMetric;
     tvg::Scene* group;
-    tvg::Text* text;
+    tvg::Text* text = nullptr;
     std::string data = "Type here: ";
-    tvg::Shape* cursor;
+    std::string input = EXAMPLE_DIR "/font/NOTO-SANS-KR.ttf";
+    tvg::Shape* cursor = nullptr;
     tvg::Point pos;                //cursor position
     size_t lastElapsed = 0;
     float endPos[MAX_LINE];        //each line end position
@@ -42,12 +43,15 @@ struct UserExample : tvgexam::Example
     bool toggle = true;            //blinking toggle
     bool updated = false;
 
-    UserExample(const tvgexam::Params& params) : tvgexam::Example(params, true) {}
+    UserExample(const tvgexam::Params& params) : tvgexam::Example(params, true)
+    {
+        tvgexam::filepath(params, input);   // -i <filepath>
+    }
 
     ~UserExample()
     {
-        text->unref();
-        cursor->unref();
+        if (text) text->unref();
+        if (cursor) cursor->unref();
     }
 
     // This example demonstrates very basic alphabet text typing.
@@ -55,9 +59,11 @@ struct UserExample : tvgexam::Example
     {
         tvgexam::Example::keydown(canvas, key);
 
+        if (static_cast<int32_t>(key) & (1 << 30)) return false;  // skip non-character keys (shift, arrows, ...)
+
         auto input = static_cast<char>(key);
 
-        if (tvgexam::Example::lshift) input -= 32;  // capital character
+        if (tvgexam::Example::lshift && input >= 'a' && input <= 'z') input -= 32;  // capital character
 
         tvg::GlyphMetrics glyphMetric;
         auto pos = this->pos;
@@ -122,7 +128,7 @@ struct UserExample : tvgexam::Example
 
     bool content(tvg::Canvas* canvas, const tvg::toolkit::App::Size& size) override
     {
-        if (!tvgexam::verify(tvg::Text::load(EXAMPLE_DIR"/font/NOTO-SANS-KR.ttf"))) return false;
+        if (!tvgexam::verify(tvg::Text::load(input.c_str()))) return false;
 
         // guide line
         float border = 150.0f;
@@ -146,7 +152,7 @@ struct UserExample : tvgexam::Example
         // text body
         text = tvg::Text::gen();
         text->ref();
-        text->font("NOTO-SANS-KR");
+        text->font(nullptr);  //Use the loaded font
         text->size(16.0f);
         text->align(0.0f, 0.0f);
         text->layout(size.w - border * 2.0f, size.h - border * 2.0f);
