@@ -62,6 +62,18 @@ source_file = [
 
 thorvg_inc = include_directories(join_paths(thorvg_dep.get_variable(pkgconfig: 'includedir'), 'thorvg-1'))
 
+# Feather Example
+feather_example = '''
+    #include <thorvg.h>
+    int main() {
+        return int(tvg::Scene::gen()->add(tvg::SceneEffect::Feather, 16, 16));
+    }
+'''
+
+if cc.links(feather_example, dependencies : thorvg_dep, include_directories : thorvg_inc)
+    source_file += ['Feather.cpp']
+endif
+
 # Lottie Examples
 lottie_example = '''
     #include <thorvg_lottie.h>
